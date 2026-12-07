@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoyageCraft — Travel Agent & Trip Planner</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-badge">✈</div>
+        <span>VoyageCraft</span>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Main navigation">
+        <button class="nav-btn active" data-tab="explore">Explore Packages</button>
+        <button class="nav-btn" data-tab="itinerary">Itinerary & Estimator</button>
+        <button class="nav-btn" data-tab="bookings">My Bookings</button>
+        <button class="nav-btn" data-tab="agent">Agent Dashboard</button>
+      </nav>
+
+      <div class="role-pill">
+        <span style="width:8px; height:8px; border-radius:50%; background:#10b981;"></span>
+        <span id="active-role-label">Traveler Mode</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== VIEW 1: EXPLORE PACKAGES ==================== -->
+    <section id="view-explore" class="section-view active">
+      <div class="hero">
+        <div>
+          <h1>Plan Curated Trips & Student Group Tours</h1>
+          <p>Browse destination packages by budget, duration, and season—or customize every single day with real-time transport, stay, and student discount pricing.</p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-light" data-tab="itinerary">Build Custom Itinerary</button>
+          <button class="btn btn-secondary" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.3);" data-tab="agent">Open Agent Portal</button>
+        </div>
+      </div>
+
+      <form id="package-filter-form" class="card filter-bar">
+        <div class="form-group">
+          <label for="filter-q">Destination / Keyword</label>
+          <input id="filter-q" type="text" placeholder="Goa, Manali, Jaipur, Rafting..." />
+        </div>
+        <div class="form-group">
+          <label for="filter-season">Season</label>
+          <select id="filter-season">
+            <option value="All">All Seasons</option>
+            <option value="Winter">Winter</option>
+            <option value="Summer">Summer</option>
+            <option value="Monsoon">Monsoon</option>
+            <option value="Spring">Spring</option>
+            <option value="All-Season">All-Season</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="filter-budget">Max Budget / Person (₹)</label>
+          <input id="filter-budget" type="number" min="1000" step="500" placeholder="e.g. 12000" />
+        </div>
+        <div class="form-group">
+          <label for="filter-duration">Max Duration (Days)</label>
+          <select id="filter-duration">
+            <option value="">Any Duration</option>
+            <option value="3">Up to 3 Days</option>
+            <option value="4">Up to 4 Days</option>
+            <option value="5">Up to 5 Days</option>
+            <option value="7">Up to 7 Days</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>&nbsp;</label>
+          <label class="checkbox-row">
+            <input id="filter-student" type="checkbox" />
+            Student Friendly Only
+          </label>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <button type="submit" class="btn btn-primary" style="flex:1;">Search</button>
+          <button type="button" id="reset-filters-btn" class="btn btn-secondary">Reset</button>
+        </div>
+      </form>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <h2 style="font-size:1.25rem;">Curated Holiday Packages</h2>
+        <span id="pkg-count-label" class="muted">Loading packages...</span>
+      </div>
+
+      <div id="package-grid" class="package-grid"></div>
+    </section>
+
+    <!-- ==================== VIEW 2: ITINERARY BUILDER & COST ESTIMATOR ==================== -->
+    <section id="view-itinerary" class="section-view">
+      <div class="mb-1">
+        <h2>Interactive Day-Wise Itinerary Builder</h2>
+        <p class="muted">Customize your daily schedule, adjust travel preferences, and watch the backend pricing engine recalculate your trip budget live.</p>
+      </div>
+
+      <div class="builder-layout mt-1">
+        <div>
+          <!-- Trip Configuration -->
+          <div class="card mb-1">
+            <h3 class="mb-1" style="font-size:1.05rem;">1. Trip Configuration</h3>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="itin-title">Trip Title</label>
+                <input id="itin-title" type="text" />
+              </div>
+              <div class="form-group">
+                <label for="itin-destination">Destination</label>
+                <input id="itin-destination" type="text" />
+              </div>
+              <div class="form-group">
+                <label for="itin-days">Duration (Days)</label>
+                <input id="itin-days" type="number" min="1" max="15" />
+              </div>
+              <div class="form-group">
+                <label for="itin-travelers">Number of Travelers</label>
+                <input id="itin-travelers" type="number" min="1" max="60" />
+              </div>
+              <div class="form-group">
+                <label for="itin-transport">Transport Mode</label>
+                <select id="itin-transport">
+                  <option value="Bus">Volvo Bus (₹1,400/pax)</option>
+                  <option value="Train">Express Train (₹2,200/pax)</option>
+                  <option value="Private Van">Tempo Traveller / Van (₹3,200/pax)</option>
+                  <option value="Flight">Domestic Flight (₹6,800/pax)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="itin-stay">Stay Tier (Double Occupancy)</label>
+                <select id="itin-stay">
+                  <option value="Hostel">Student Hostel (₹1,200/rm/nt)</option>
+                  <option value="3-Star">3-Star Hotel (₹2,800/rm/nt)</option>
+                  <option value="4-Star">4-Star Resort (₹5,200/rm/nt)</option>
+                  <option value="Luxury">5-Star Luxury (₹9,500/rm/nt)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="itin-season">Travel Season</label>
+                <select id="itin-season">
+                  <option value="Winter">Winter (+12% Peak)</option>
+                  <option value="Summer">Summer (+8% Peak)</option>
+                  <option value="Spring">Spring (Standard)</option>
+                  <option value="All-Season">All-Season (Standard)</option>
+                  <option value="Monsoon">Monsoon (-10% Off-Peak)</option>
+                </select>
+              </div>
+              <div class="form-group" style="justify-content:flex-end;">
+                <label class="checkbox-row">
+                  <input id="itin-student" type="checkbox" />
+                  Apply Student Tour Group Discount (up to 12%)
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Add Activity Form -->
+          <form id="add-activity-form" class="card mb-1">
+            <h3 class="mb-1" style="font-size:1.05rem;">2. Add Day-Wise Activity</h3>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="act-day">Select Day</label>
+                <select id="act-day"></select>
+              </div>
+              <div class="form-group">
+                <label for="act-time">Time Slot</label>
+                <input id="act-time" type="text" placeholder="e.g. 09:30 AM" required />
+              </div>
+              <div class="form-group">
+                <label for="act-title">Activity Title</label>
+                <input id="act-title" type="text" placeholder="e.g. Scuba Diving at Grand Island" required />
+              </div>
+              <div class="form-group">
+                <label for="act-category">Category</label>
+                <select id="act-category">
+                  <option value="Sightseeing">Sightseeing</option>
+                  <option value="Adventure">Adventure</option>
+                  <option value="Food">Food</option>
+                  <option value="Culture">Culture</option>
+                  <option value="Transport">Transport</option>
+                  <option value="Stay">Stay</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="act-cost">Est. Cost / Person (₹)</label>
+                <input id="act-cost" type="number" min="0" value="500" />
+              </div>
+              <div class="form-group">
+                <label for="act-notes">Notes (Optional)</label>
+                <input id="act-notes" type="text" placeholder="Tickets, student ID, guide info..." />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-1">+ Add Activity to Schedule</button>
+          </form>
+
+          <!-- Day Cards -->
+          <div id="days-container"></div>
+
+          <!-- Saved Itineraries -->
+          <div class="card mt-2">
+            <h3 class="mb-1" style="font-size:1.05rem;">Saved Custom Itineraries</h3>
+            <div id="saved-itineraries-list"></div>
+          </div>
+        </div>
+
+        <!-- Sticky Dynamic Cost Estimator -->
+        <aside class="card cost-panel">
+          <h3 style="font-size:1.1rem;">Dynamic Cost Estimator</h3>
+          <p class="muted mb-1">Live server-computed breakdown (INR)</p>
+          <div id="cost-breakdown-box"></div>
+          <div style="display:flex; flex-direction:column; gap:0.6rem; margin-top:1.1rem;">
+            <button id="book-itinerary-btn" class="btn btn-primary">Save & Request Booking</button>
+            <button id="save-itinerary-btn" class="btn btn-secondary">Save Itinerary Draft</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: MY BOOKINGS ==================== -->
+    <section id="view-bookings" class="section-view">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+        <div>
+          <h2>Booking Requests & Status Tracker</h2>
+          <p class="muted">Track your submitted holiday package and custom itinerary bookings.</p>
+        </div>
+        <div class="form-group" style="min-width:180px;">
+          <select id="booking-status-filter">
+            <option value="All">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Reference</th>
+              <th>Trip Details</th>
+              <th>Traveler</th>
+              <th>Schedule & Config</th>
+              <th>Total Cost</th>
+              <th>Status</th>
+              <th>Agent Notes</th>
+            </tr>
+          </thead>
+          <tbody id="traveler-bookings-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: AGENT DASHBOARD ==================== -->
+    <section id="view-agent" class="section-view">
+      <div class="mb-1">
+        <h2>Agent Package-Management Dashboard</h2>
+        <p class="muted">Manage curated tour inventory, monitor confirmed revenue, and approve or decline traveler booking requests.</p>
+      </div>
+
+      <div class="kpi-grid mt-1">
+        <div class="kpi-card">
+          <div class="kpi-label">Active Packages</div>
+          <div class="kpi-value" id="kpi-packages">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pending Requests</div>
+          <div class="kpi-value" id="kpi-pending">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Confirmed Revenue</div>
+          <div class="kpi-value" id="kpi-revenue">₹0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Travelers</div>
+          <div class="kpi-value" id="kpi-travelers">0</div>
+        </div>
+      </div>
+
+      <!-- Booking Approval Queue -->
+      <div class="card mb-1">
+        <h3 class="mb-1" style="font-size:1.08rem;">Booking Approval Queue</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ref</th>
+                <th>Trip & Traveler</th>
+                <th>Start Date</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="agent-bookings-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Create New Package -->
+      <form id="agent-package-form" class="card mb-1">
+        <h3 class="mb-1" style="font-size:1.08rem;">Publish New Curated Package</h3>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="ag-title">Package Title</label>
+            <input id="ag-title" type="text" placeholder="e.g. Ooty & Coonoor Nilgiri Toy Train" required />
+          </div>
+          <div class="form-group">
+            <label for="ag-dest">Destination</label>
+            <input id="ag-dest" type="text" placeholder="e.g. Ooty" required />
+          </div>
+          <div class="form-group">
+            <label for="ag-region">Region</label>
+            <input id="ag-region" type="text" placeholder="e.g. Tamil Nadu" required />
+          </div>
+          <div class="form-group">
+            <label for="ag-season">Best Season</label>
+            <select id="ag-season">
+              <option value="Summer">Summer</option>
+              <option value="Winter">Winter</option>
+              <option value="Monsoon">Monsoon</option>
+              <option value="Spring">Spring</option>
+              <option value="All-Season">All-Season</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ag-days">Duration (Days)</label>
+            <input id="ag-days" type="number" min="1" max="20" value="3" required />
+          </div>
+          <div class="form-group">
+            <label for="ag-price">Base Price / Person (₹)</label>
+            <input id="ag-price" type="number" min="1000" value="7999" required />
+          </div>
+          <div class="form-group">
+            <label for="ag-transport">Transport Base (₹)</label>
+            <input id="ag-transport" type="number" value="1800" />
+          </div>
+          <div class="form-group">
+            <label for="ag-stay">Stay / Night (₹)</label>
+            <input id="ag-stay" type="number" value="2400" />
+          </div>
+          <div class="form-group">
+            <label for="ag-activities">Activity Bundle (₹)</label>
+            <input id="ag-activities" type="number" value="1500" />
+          </div>
+          <div class="form-group">
+            <label for="ag-highlights">Highlights (comma-separated)</label>
+            <input id="ag-highlights" type="text" placeholder="Botanical Garden, Toy Train, Doddabetta Peak" />
+          </div>
+        </div>
+        <div class="form-group mt-1">
+          <label for="ag-desc">Package Description</label>
+          <textarea id="ag-desc" rows="2" placeholder="Describe the trip experience..." required></textarea>
+        </div>
+        <label class="checkbox-row mt-1">
+          <input id="ag-student" type="checkbox" checked />
+          Mark as Student Group Friendly
+        </label>
+        <button type="submit" class="btn btn-primary mt-1">+ Publish Package</button>
+      </form>
+
+      <!-- Existing Packages Table -->
+      <div class="card">
+        <h3 class="mb-1" style="font-size:1.08rem;">Package Inventory</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Package</th>
+                <th>Season</th>
+                <th>Duration</th>
+                <th>Base Price</th>
+                <th>Manage</th>
+              </tr>
+            </thead>
+            <tbody id="agent-packages-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== BOOKING MODAL ==================== -->
+  <div id="booking-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h3>Submit Booking Request</h3>
+          <p id="booking-modal-subtitle" class="muted"></p>
+        </div>
+        <button id="close-booking-modal" class="btn btn-secondary btn-sm">✕</button>
+      </div>
+
+      <form id="booking-form">
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="bk-name">Full Name / Group Lead</label>
+            <input id="bk-name" type="text" placeholder="e.g. Sai Naveen" required />
+          </div>
+          <div class="form-group">
+            <label for="bk-email">Email Address</label>
+            <input id="bk-email" type="email" placeholder="student@college.edu" required />
+          </div>
+          <div class="form-group">
+            <label for="bk-phone">Phone Number</label>
+            <input id="bk-phone" type="tel" placeholder="+91 9876543210" required />
+          </div>
+          <div class="form-group">
+            <label for="bk-date">Preferred Start Date</label>
+            <input id="bk-date" type="date" required />
+          </div>
+          <div class="form-group">
+            <label for="bk-travelers">Travelers Count</label>
+            <input id="bk-travelers" type="number" min="1" max="60" value="4" required />
+          </div>
+          <div class="form-group">
+            <label for="bk-transport">Transport Mode</label>
+            <select id="bk-transport">
+              <option value="Bus">Bus</option>
+              <option value="Train" selected>Train</option>
+              <option value="Private Van">Private Van</option>
+              <option value="Flight">Flight</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="bk-stay">Stay Tier</label>
+            <select id="bk-stay">
+              <option value="Hostel">Hostel</option>
+              <option value="3-Star" selected>3-Star</option>
+              <option value="4-Star">4-Star</option>
+              <option value="Luxury">Luxury</option>
+            </select>
+          </div>
+          <div class="form-group" style="justify-content:flex-end;">
+            <label class="checkbox-row">
+              <input id="bk-student" type="checkbox" checked />
+              Student Tour Group
+            </label>
+          </div>
+        </div>
+        <div class="form-group mt-1">
+          <label for="bk-requests">Special Requests (Optional)</label>
+          <textarea id="bk-requests" rows="2" placeholder="Veg meals, nearby rooms, airport pickup..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary mt-1" style="width:100%;">Confirm Booking Request</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
